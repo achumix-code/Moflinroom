@@ -653,6 +653,7 @@ body.falling #ff .curtain span{font-size:12px;line-height:1.45}
 #jelly .tray{width:100%;width:min(100cqw,100cqh);max-height:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);border:3px solid white;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 2px 6px #62465229}
 #games #jelly .cube{position:relative;min-width:0;min-height:0;padding:0;margin:0;display:grid;place-items:center;border:1px solid #fff7;border-radius:16%;background:radial-gradient(ellipse 37% 11% at 28% 12%,#ffffff96,transparent),linear-gradient(155deg,#fff5,transparent 60%,#55294513),var(--c);box-shadow:inset 0 -3px 3px #44233019,inset 0 2px 3px #fffa;touch-action:manipulation;color:#3e455db5;font:bold clamp(17px,5vw,26px)/1 system-ui;opacity:1}
 #jelly .cube img{width:86%;position:absolute;left:7%;top:15%;filter:drop-shadow(0 1px 1px #51344866);pointer-events:none}
+#games #jelly .autoX:before{content:"×";opacity:.54;font-size:.85em}
 #games #jelly .bad{outline:3px solid #b32249;outline-offset:-3px}
 #games #jelly .hinted{outline:3px dashed #19485e;outline-offset:-4px}
 #jelly .jnote{margin:0;font-size:12px;line-height:1.5;min-height:3em;display:grid;place-content:center}
@@ -685,17 +686,34 @@ function unique(options,map){
  }
  return count===1
 }
+function blockedBy(i,j,m,n){
+ const dy=Math.abs(Math.floor(i/n)-Math.floor(j/n)),dx=Math.abs(i%n-j%n);
+ return !dx||!dy||m[i]===m[j]||(dx===1&&dy===1)
+}
+function nextEasy(m,ids){
+ const open=m.map((_,i)=>i).filter(i=>!ids.some(j=>blockedBy(i,j,m,4)));
+ for(const [name,key] of [['色',i=>m[i]],['行',i=>Math.floor(i/4)],['列',i=>i%4]]){
+ for(const i of open)if(!open.some(j=>i!==j&&key(i)===key(j))){
+ const where=name==='色'?'この色':(key(i)+1)+name+'目';
+ return {i,why:where+'で置けるのはここだけだよ。'}
+ }}
+}
+function easyPath(m){
+ const ids=[];
+ while(ids.length<4){const step=nextEasy(m,ids);if(!step)return false;ids.push(step.i)}
+ return true
+}
 function make(n){
  const options=layouts(n);
  const edges=Array.from({length:n*n},(_,i)=>[i-n,i+n,i%n?i-1:-1,(i+1)%n?i+1:-1].filter(j=>j>=0&&j<n*n));
  for(let t=0;t<480;t++){
  const answer=pick(options),map=Array(n*n).fill(-1),front=[];
- const sizes=Array(n).fill(0),limit=Array(n).fill(99);if(n>=6)limit[rand(n)]=pick([1,2]);if(n>=7)limit[rand(n)]=2;if(n===8)limit[rand(n)]=pick([1,2,3]);function add(i,c){map[i]=c;sizes[c]++;for(let j of edges[i])if(map[j]<0)front.push([j,c])}
+ const sizes=Array(n).fill(0),limit=Array(n).fill(99);if(n===4)limit[rand(n)]=1;if(n>=6)limit[rand(n)]=pick([1,2]);if(n>=7)limit[rand(n)]=2;if(n===8)limit[rand(n)]=pick([1,2,3]);function add(i,c){map[i]=c;sizes[c]++;for(let j of edges[i])if(map[j]<0)front.push([j,c])}
  answer.forEach(add);
  while(front.length){let j=rand(front.length),[i,c]=front[j];front[j]=front[front.length-1];front.pop();if(map[i]<0&&sizes[c]<limit[c])add(i,c)}
- if(!map.includes(-1)&&unique(options,map))return {map,answer,t}
+ if(!map.includes(-1)&&(n!==4||easyPath(map))&&unique(options,map))return {map,answer,t}
  }
- const map=Array.from(["0000100213221322","0001100011423334333344333","111102112222112222112223444223544333","1002233102223322222332224433222445322224556664455","2220003322210033222233334422333544444555444445556744455577774555"][n-4],Number);return {map,answer:options.find(a=>new Set(a.map(i=>map[i])).size===n)}
+ const map=Array.from(["0011001122112231","0001100011423334333344333","111102112222112222112223444223544333","1002233102223322222332224433222445322224556664455","2220003322210033222233334422333544444555444445556744455577774555"][n-4],Number);return {map,answer:options.find(a=>new Set(a.map(i=>map[i])).size===n)}
 }
 
 const $=id=>document.getElementById(id),palette=['#83c8f3','#f79dbc','#ffda68','#8cdbbb','#bdacf5','#ffae76','#91e1e6','#c8de79'];
@@ -737,13 +755,14 @@ window.mofJelly=()=>{
  for(const i of ids)for(const j of ids)if(i!==j&&(row(i)===row(j)||col(i)===col(j)||map[i]===map[j]||Math.abs(row(i)-row(j))===1&&Math.abs(col(i)-col(j))===1))bad.add(i);
  done=ids.length===n&&!bad.size;
  buttons.forEach((b,i)=>{
- b.className='cube'+(bad.has(i)?' bad':'')+(focus===i?' hinted':'')+(done?' party':'');
- b.disabled=done;
+ const blocked=n===4&&!done&&cells[i]===0&&ids.some(j=>blockedBy(i,j,map,n));
+ b.className='cube'+(blocked?' autoX':'')+(bad.has(i)?' bad':'')+(focus===i?' hinted':'')+(done?' party':'');
+ b.disabled=done||blocked;
  if(b.value!==String(cells[i])){
  b.value=String(cells[i]);b.textContent=cells[i]===-1?'×':'';
  if(placed(i)){const im=new Image();im.alt='';im.src=window.sweetFaces[cells[i]-1];b.append(im)}
  }
- b.setAttribute('aria-label',(row(i)+1)+'行'+(col(i)+1)+'列、色グループ'+(map[i]+1)+'、'+(placed(i)?'もふ':cells[i]?'バツ':'空白')+(bad.has(i)?'、重なっています':''))
+ b.setAttribute('aria-label',(row(i)+1)+'行'+(col(i)+1)+'列、色グループ'+(map[i]+1)+'、'+(placed(i)?'もふ':cells[i]?'バツ':blocked?'置けないマス':'空白')+(bad.has(i)?'、重なっています':''))
  });
  q('strong').textContent=ids.length+' / '+n+'匹';
  undo.disabled=done||!history.length;reset.disabled=!done&&!history.length;hint.disabled=done;
@@ -753,6 +772,8 @@ window.mofJelly=()=>{
  info.textContent=title;
  if(msg)p.textContent=msg;
  else if(bad.size)p.textContent='赤い枠のもふを確認してね。縦・横・同じ色の重複と、斜め隣はダメだよ。';
+ else if(n===4&&!ids.length)p.innerHTML='1マスだけの色を探してみよう！<br>同じマスを2回タップで、もふが出るよ。';
+ else if(n===4)p.innerHTML='縦・横・各色に1匹ずつ。斜め隣もお休み。<br>薄い×は自動だよ。残り1マスを探そう！';
  else p.innerHTML='縦・横・各色に1匹ずつ。斜め隣もあけてね。<br>タップするたびに　× → もふ → 空白'
  }
  }
@@ -761,6 +782,10 @@ window.mofJelly=()=>{
  hint.onclick=()=>{
  if(done)return;
  const wrong=cells.findIndex((v,i)=>v>0&&!answer.includes(i)),crossed=answer.find(i=>cells[i]===-1);
+ if(n===4&&wrong<0&&crossed==null){
+ const step=nextEasy(map,answer.filter(placed));
+ if(step){focus=step.i;draw((row(focus)+1)+'行'+(col(focus)+1)+'列目。'+step.why);return}
+ }
  focus=wrong>=0?wrong:crossed??pick(answer.filter(i=>!placed(i)));
  draw((row(focus)+1)+'行'+(col(focus)+1)+'列目。'+(wrong>=0?'ここにいるもふを外してみてね。':crossed!=null?'×のところに、もふが隠れてるよ！':'点線のマスにもふがいるよ！'))
  };
