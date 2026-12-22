@@ -483,7 +483,7 @@ window.playFall=chain=>{
  pad.forEach(b=>b.disabled=frozen||phase!=='move');pause.disabled=phase==='intro'||phase==='end'||frozen
  }
  function overlay(heading,msg,button,fn){
- veil.hidden=false;q('.curtain b').textContent=heading;q('.curtain span').textContent=msg;let b=q('.curtain button');b.textContent=button;b.onclick=fn;draw()
+ veil.hidden=false;q('.curtain b').textContent=heading;q('.curtain span').textContent=msg+(phase==='intro'?' タップで回転、左右になぞって移動。点線が着地点だよ。':'');let b=q('.curtain button');b.textContent=button;b.onclick=fn;draw()
  }
  const speed=()=>Math.max(310,1050-Math.floor(total/(chain?5:1))*78);
  function spawn(){
@@ -492,7 +492,7 @@ window.playFall=chain=>{
  next=piece();preview();phase='move';delay=speed();draw()
  }
  function finish(win){
- phase='end';touch=null;document.body.classList.remove('falling');
+ phase='end';touch=null;
  if(win)info.textContent=title+' クリア！';
  overlay(win?'クリア！':'いっぱいになったよ',total+unit+' 消したよ　'+score+'点','もう一度',()=>window.playFall(chain))
  }
@@ -588,10 +588,59 @@ window.playFall=chain=>{
  let i=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(e.key);
  if(i>=0){e.preventDefault();if(i<2||i===3||!e.repeat)input(i)}
  });
- cleanup=()=>{dead=true;cancelAnimationFrame(frame);ctrl.abort();document.body.classList.remove('falling');cleanup=()=>{}};
+ cleanup=()=>{dead=true;cancelAnimationFrame(frame);ctrl.abort();document.body.classList.remove('falling');if(typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('resize'));cleanup=()=>{}};
  next=piece();preview();
  overlay(chain?'40匹を消そう':'10列をそろえよう',chain?'同じ色を上下左右に4匹以上つなげて、連鎖をねらおう！':'横一列をもふで埋めてね。まとめて消すと高得点！','あそぶ！',run);
  root.scrollIntoView({block:'center'})
 };
 })();
 </script>
+<style id="fall-room-fit">
+body.falling{overflow:hidden;overscroll-behavior:none}
+body.falling main{
+ position:fixed;inset:0 0 auto;z-index:50;width:100%;height:100vh;height:100dvh;
+ padding:4px 8px max(6px,env(safe-area-inset-bottom));display:grid;
+ grid-template-rows:clamp(130px,25vh,220px) minmax(0,1fr);
+ grid-template-rows:clamp(130px,25dvh,220px) minmax(0,1fr);gap:4px;
+ background:#e5f2fa;overflow:auto;overscroll-behavior:contain
+}
+body.falling main>:not(.petDock):not(#games),body.falling #games>h2,
+body.falling #games .game-picker,body.falling #ff .tip{display:none!important}
+body.falling .petDock{padding:0;position:relative;z-index:1;display:flex;flex-direction:column;min-height:0}
+body.falling .petDock .room{min-height:0;flex:1 1 0;border-width:4px;border-radius:22px}
+body.falling .petDock #message{height:20px;line-height:20px;margin:0;flex:none}
+body.falling #pets .pet{width:min(34.4%,16vh);width:min(34.4%,16dvh);max-width:116px;transition-property:left}
+body.falling #pets .pet:not(.held){top:auto!important;bottom:5px}
+body.falling #games{min-height:0;margin:0;padding:4px 6px 6px;border-radius:16px}
+body.falling #gameArea{height:100%;display:grid;grid-template-rows:36px minmax(0,1fr);gap:6px}
+body.falling #gameArea>.line{justify-content:center;flex-wrap:nowrap}
+body.falling #gameInfo{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+body.falling #gameBoard{margin:0;min-height:0}
+body.falling #ff{height:100%;display:grid;grid-template-rows:minmax(0,1fr) 46px;gap:8px}
+body.falling #ff .ffrow{container-type:size;min-height:0;align-items:center;gap:10px}
+body.falling #ff .well{width:calc(100% - 90px);max-width:none;max-height:100%;flex:none}
+@supports(width:1cqh){
+ body.falling #ff .well{width:min(calc(100% - 90px),calc(100cqh * var(--cols) / var(--rows)))}
+}
+body.falling #ff .pad{margin:0 0 3px}
+body.falling #ff .pad button{min-height:42px;padding:0}
+body.falling #ff .aside{gap:5px;line-height:1.25}
+body.falling #ff .aside>div{padding:4px 2px}
+body.falling #ff .curtain{gap:8px;overflow:auto;justify-content:safe center}
+body.falling #ff .curtain span{font-size:12px;line-height:1.45}
+@media(max-height:610px){
+ body.falling .petDock #message{display:none}
+ body.falling main{grid-template-rows:22dvh minmax(0,1fr)}
+ body.falling #ff .aside>div{padding:2px}
+ body.falling #ff .aside{gap:3px}
+ body.falling #ff .curtain>div{display:none}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body.falling main{max-width:850px;grid-template-columns:32% minmax(0,1fr);grid-template-rows:100%}
+ body.falling .petDock{height:65%;align-self:center}
+ body.falling #pets .pet{width:34%}
+ body.falling #ff .aside>div{font-size:10px}
+ body.falling #ff .aside strong{font-size:12px}
+ body.falling #ff .curtain span{font-size:11px}
+}
+</style>
