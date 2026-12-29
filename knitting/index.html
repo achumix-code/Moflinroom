@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9fcff">
+<meta name="description" content="ヴィオラ・チェロ・ハープと一緒に編もう。段数と目数を作品ごとに記録できる編み物カウンター。">
+<title>モフリンの編み物カウンター</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app.webmanifest">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#264965;--sub:#526f86;--blue:#276ab4;--gap:clamp(10px,1.7svh,16px);color:var(--ink);background:#edf6fc;font-family:ui-rounded,"Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif}
+body{margin:0;min-height:100svh;background-image:linear-gradient(90deg,#7eb4e013 50%,transparent 50%),linear-gradient(#7eb4e013 50%,transparent 50%);background-size:32px 32px;display:grid;place-items:center;padding:20px 0}
+main{background:#fff;padding:16px 24px 14px;width:min(100%,480px);border-radius:36px;box-shadow:0 14px 44px #386da31c,0 1px 5px #386da315}
+button,input,textarea{color:inherit;font:inherit}
+button{border:0;display:flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;font-weight:700;padding:0;background:none;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;border-radius:14px}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #c78d15;outline-offset:2px}
+button:active:enabled{transform:scale(.97)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.line,.tools,.top,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{gap:6px}
+h1{margin:0;font-size:clamp(15px,4.7vw,21px);letter-spacing:.015em;font-weight:800;flex:1;text-align:center;white-space:nowrap}
+.logo{width:40px;height:40px}
+#settings{color:var(--sub)}
+#settings svg{width:25px;height:25px}
+.hero{display:block;margin:7px auto var(--gap);width:100%;height:auto;max-height:17svh;object-fit:contain;user-select:none}
+.project{border-radius:17px;background:#f7f8f9;border:1px solid #e5e9ed;padding:3px 5px 3px 15px;gap:4px}
+#choose{flex:1;min-width:0;justify-content:flex-start;gap:10px;font-size:16px}
+#choose span,.ellipsis{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#choose svg:first-child{color:#47789c}
+#choose svg:last-child{width:18px;height:18px}
+#edit{color:var(--sub)}
+#edit svg{width:19px;height:19px}
+section{--tint:#eff7ff;--edge:#b4d4f2;--fg:#285f9a;--face:#3980ca;--base:#2865a8;--light:#c1daf1;--dark:#1f4f84;position:relative;border-radius:26px;margin-top:var(--gap);background:var(--tint);color:var(--fg);padding:9px 20px 21px;isolation:isolate}
+section:before{content:"";position:absolute;inset:5px;border:1.5px dashed var(--edge);border-radius:22px;pointer-events:none;z-index:-1}
+#stitch{--tint:#fff3f2;--edge:#f2bdbb;--fg:#a24b55;--face:#df7980;--base:#bf5863;--light:#f1c5c5;--dark:#963f4b}
+.top{gap:3px}
+h2{font-size:16px;margin:0;display:flex;align-items:center;gap:7px;letter-spacing:.06em;flex:1}
+h2 svg{width:24px;height:24px}
+.target{font-size:13px;gap:5px;font-weight:600}
+.target svg{width:16px;height:16px}
+.reset{margin-right:-9px}
+.reset svg{width:18px;height:18px}
+.reset:disabled{opacity:.43}
+.number{margin:-6px auto 8px;justify-content:center;gap:8px;display:flex;align-items:baseline;line-height:1.05;font-size:21px;color:var(--dark);width:100%}
+.number span:first-child{font:bold clamp(64px,9.8svh,88px)/1.03 ui-rounded,"Arial Rounded MT Bold",Arial,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#stitch .number span:first-child{font-size:clamp(46px,7.2svh,64px)}
+.number span:first-child{max-width:75%}
+.number svg{width:15px;height:15px;opacity:.7}
+.controls{gap:13px;align-items:stretch}
+.controls button{height:clamp(62px,8.8svh,82px);font-size:24px;line-height:1;gap:5px;border-radius:19px;transition:transform .08s,box-shadow .08s}
+#stitch .controls button{height:clamp(52px,7.4svh,66px);font-size:21px}
+.plus{background:var(--face);color:white;box-shadow:0 4px 0 var(--base),0 7px 10px #24364e14;flex:2.2}
+.controls svg{stroke-width:2.8;width:28px;height:28px}
+.minus{background:white;flex:1;border:1px solid var(--light);box-shadow:0 3px 0 var(--light)}
+.minus:disabled{color:var(--edge)}
+.controls button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 var(--base)}
+.right .controls{flex-direction:row-reverse}
+.track{height:6px;background:var(--light);border-radius:5px;overflow:hidden;margin:0 0 12px}
+.track i{display:block;height:100%;background:var(--face);border-radius:5px}
+.tools{margin:var(--gap) 0 0;gap:0;color:var(--sub)}
+.tools button{font-size:14px;flex:1;position:relative}
+.tools svg{width:20px;height:20px}
+.tools button+button:before{content:"";height:20px;border-left:1px solid #dbe5ed;position:absolute;left:0}
+#undo:disabled{opacity:.51}
+#lock[aria-pressed=true]{background:#ffedd2;color:#80551d}
+.locked section{filter:grayscale(.55);opacity:.75}
+#status{text-align:center;margin:4px auto;font-size:12px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:5px}
+#status svg{width:15px;height:15px;color:#409584}
+#status.error{color:#ae3838}
+#memoText{font-size:14px;padding:9px 13px 10px;background:#fff9e9;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;margin:6px 0 12px;line-height:1.55}
+[hidden]{display:none!important}
+dialog{width:min(92vw,420px);max-height:90svh;overflow:auto;border:0;padding:17px 22px 24px;border-radius:26px;box-shadow:0 12px 55px #20466930;color:var(--ink)}
+dialog::backdrop{background:#112e4655;backdrop-filter:blur(3px)}
+dialog h2{font-size:19px}
+dialog form{display:grid;gap:14px;margin-top:12px}
+p{margin:0;line-height:1.65;overflow-wrap:anywhere}
+.hint{color:var(--sub);font-size:14px}
+label{font-size:14px;font-weight:bold;display:grid;gap:6px}
+input,textarea{width:100%;font-size:16px;border:1px solid #bbccda;border-radius:12px;background:#f9fbfd;padding:12px;min-width:0;font-weight:400}
+input[type=checkbox],input[type=radio]{width:21px;height:21px;accent-color:var(--blue)}
+.opt{display:flex;align-items:center;gap:8px;font-size:16px;min-height:42px}
+.opt label{display:flex;align-items:center;margin-right:10px;font-size:15px}
+.primary,.secondary,.pick{background:var(--blue);color:#fff;border-radius:15px;min-height:50px}
+.secondary,.pick{background:#eef6ff;color:var(--blue)}
+.pick{justify-content:space-between;padding:10px 13px;text-align:left;width:100%}
+.pick span{min-width:0;overflow-wrap:anywhere}
+.pick small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+.danger{color:#ac3849}
+#toast{position:fixed;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#20496a;color:white;padding:11px 19px;font-size:14px;font-weight:bold;max-width:94vw;width:max-content;text-align:center;border-radius:24px;pointer-events:none;box-shadow:0 4px 20px #1b385333;z-index:2}
+@media(max-width:520px){
+body{background:#fff;padding:0;align-items:start}
+main{box-shadow:none;border-radius:0;padding:calc(9px + env(safe-area-inset-top)) 4vw calc(12px + env(safe-area-inset-bottom))}
+}
+@media(max-height:760px){
+:root{--gap:9px}
+.hero{max-height:14svh;margin-top:1px}
+section{padding:6px 17px 17px}
+.number{margin:-6px auto 6px}
+main{padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:8px}
+}
+@media(max-height:670px){
+.hero{max-height:11svh}
+.number span:first-child{font-size:53px}
+#stitch .number span:first-child{font-size:40px}
+.controls button{height:52px}
+#stitch .controls button{height:45px}
+}
+@media(max-width:355px){.logo{width:30px}.tools button{font-size:12px;gap:4px}.controls button{font-size:20px}.controls svg{width:23px}.target{font-size:12px}}
+@media(min-width:521px) and (max-height:850px){body{padding:6px 0}}
+@media(hover:hover){button:hover:enabled{filter:brightness(.96);background-color:#e6eff670}.controls .plus:hover:enabled{background:var(--face)}.primary:hover:enabled{background:var(--blue)}}
+
+.works{gap:8px}
+.project{flex:1;min-width:0;padding-left:11px}
+#add{color:var(--blue);font-size:13px;white-space:nowrap;padding:0 10px;height:50px;border:1px solid #cddfed;border-radius:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair label{min-width:0}
+#choose{gap:6px}
+#choose svg:first-child{width:20px}
+@media(max-width:374px){#add{padding:0 6px;font-size:12px}#choose{font-size:14px}#choose svg:first-child{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><img class="logo" src="icon.svg" alt=""><h1>モフリンの編み物カウンター</h1><button id="settings" aria-label="設定"></button></header>
+<img class="hero" src="moflin.webp" width="1290" height="430" alt="水色のマフラーを囲むヴィオラ、チェロ、ハープ">
+<div class="works line"><div class="project line"><button id="choose" aria-label="作品を選ぶ・追加する"><span id="projectName"></span></button><button id="edit" aria-label="作品を編集"></button></div><button id="add">＋ 作品を追加</button></div>
+<div id="counters"></div>
+<div class="tools"><button id="undo">元に戻す</button><button id="memo">メモ</button><button id="lock"></button></div>
+<p id="memoText" hidden></p>
+<div id="status"></div>
+</main>
+<dialog aria-labelledby="heading" id="sheet"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="閉じる" autofocus></button></div><form id="fields"></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+ gear:'M10 3l.6-1h2.8l.8 2.2 2.3 1 2.1-1 2 2-.9 2.3 1 2.1 2 .7v2.4l-2.2.8-.9 2.2.8 2-2 2-2.1-.9-2.2.9-.8 2.1h-2.7l-.8-2.2-2.1-.9-2 .8-2-2 1-2.1-.9-2.1-2.3-.8v-2.6l2.2-.8 1-2.1-.9-2.1 2-2 2.3 1 2.1-.8Z M15.7 12.1a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0',
+ pencil:'M15 5l4 4M4 16L17 3q1-1 2 0l2 2q1 1 0 2L8 20l-6 2Z',
+ down:'M6 9l6 6 6-6',folder:'M3 19V5q0-1 1-1h6l2 3h8q1 0 1 1v11q0 1-1 1H4q-1 0-1-1Zm0-9h18',
+ row:'M4 6h16M4 12h16M4 18h16M2 4l2 2-2 2m20 2-2 2 2 2M2 16l2 2-2 2',
+ stitch:'M2 8q3 1 5 8 1-6 5-8 4 2 5 8 2-7 5-8M2 4l5 4 5-4 5 4 5-4M2 16l5 4 5-4 5 4 5-4',
+ flag:'M5 22V3c5-4 10 4 15 0v11c-5 4-10-4-15 0',
+ reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',
+ plus:'M4 12h16M12 4v16',minus:'M4 12h16',undo:'M9 4l-6 6 6 6M3 10h11q7 0 7 7v2',
+ memo:'M5 3h14q2 0 2 2v10l-6 6H5q-2 0-2-2V5q0-2 2-2Zm10 18v-6h6M8 8h8M8 12h4',
+ lock:'M5 10h14q1 0 1 1v9q0 1-1 1H5q-1 0-1-1v-9q0-1 1-1M12 14v3M7 10V7a5 5 0 0 1 10 0v3',
+ open:'M5 10h14q1 0 1 1v9q0 1-1 1H5q-1 0-1-1v-9q0-1 1-1M12 14v3M7 10V7a5 5 0 0 1 10 0',
+ check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',
+ close:'M6 6l12 12M18 6L6 18'
+};
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>';
+for(const [id,k] of Object.entries({settings:'gear',edit:'pencil',choose:'folder',undo:'undo',memo:'memo',close:'close'}))$(id).insertAdjacentHTML('afterbegin',icon(k));
+$('choose').insertAdjacentHTML('beforeend',icon('down'));
+const types={row:'段',stitch:'目'},MAX=99999,KEY='moflin-knitting-v1';
+const project=name=>({name,row:0,stitch:0,rowGoal:0,stitchGoal:0,memo:'',history:[]});
+let state={projects:[project('マフラー')],active:0,right:false,buzz:true,locked:false};
+let invalid=false,timer;
+function read(){
+ try{
+  const data=localStorage.getItem(KEY);
+  if(data){
+   const saved=JSON.parse(data);
+   if(!saved.projects?.[saved.active]?.history)throw Error();
+   state=saved;
+  }
+  invalid=false;
+ }catch{invalid=true}
+}
+function save(){
+ try{
+  if(invalid)throw Error();
+  localStorage.setItem(KEY,JSON.stringify(state));
+  $('status').className='';
+  $('status').innerHTML=icon('check')+'このブラウザに自動保存';
+ }catch{
+  $('status').className='error';
+  $('status').textContent='保存できません。閉じる前に記録を控えてね。';
+ }
+}
+const current=()=>state.projects[state.active];
+function toast(msg){
+ clearTimeout(timer);$('toast').textContent=msg;$('toast').hidden=false;
+ timer=setTimeout(()=>$('toast').hidden=true,2100);
+}
+for(const [k,u] of Object.entries(types)){
+ const section=document.createElement('section');
+ section.id=k;
+ section.innerHTML=`
+ <div class="top"><h2>${icon(k)}${u}数</h2>
+ <button class="target" aria-label="${u}数の目標を設定">${icon('flag')}<span></span></button>
+ <button class="reset" aria-label="${u}数をリセット">${icon('reset')}</button></div>
+ <button class="number" aria-label="${u}数を直接入力"><span aria-live="polite"></span>${u}${icon('pencil')}</button>
+ <div class="track" hidden><i></i></div>
+ <div class="controls"><button class="plus" aria-label="1${u}増やす">${icon('plus')}1${u}</button>
+ <button class="minus" aria-label="1${u}減らす">${icon('minus')}1</button></div>`;
+ $('counters').append(section);
+ const get=s=>section.querySelector('.'+s);
+ get('plus').onclick=()=>count(k,current()[k]+1);
+ get('minus').onclick=()=>count(k,current()[k]-1);
+ get('number').onclick=()=>numberSheet(k,false);
+ get('target').onclick=()=>numberSheet(k,true);
+ get('reset').onclick=()=>ask(u+'数をリセット',current()[k]+u+' を 0'+u+' に戻しますか？','0'+u+' に戻す',()=>count(k,0));
+}
+function render(){
+ const p=current(),locked=state.locked;
+ document.body.classList.toggle('right',state.right);
+ document.body.classList.toggle('locked',locked);
+ $('projectName').textContent=p.name;
+ $('memoText').hidden=!p.memo;
+ $('memoText').textContent=p.memo;
+ $('lock').innerHTML=locked?icon('lock')+'解除':icon('open')+'ロック';
+ $('lock').setAttribute('aria-pressed',locked);
+ $('undo').disabled=locked||!p.history.length;
+ for(const id of ['edit','choose','memo','add'])$(id).disabled=locked;
+ for(const [k,u] of Object.entries(types)){
+  const el=s=>$(k).querySelector('.'+s),n=p[k],goal=p[k+'Goal'];
+  el('number span').textContent=n;
+  el('number span').style.fontSize=n>9999?'min(12vw,54px)':n>999?'min(15vw,60px)':'';
+  el('target span').textContent=goal?(n>=goal?'達成！ ':'目標 ')+goal+u:'目標を設定';
+  el('track').hidden=!goal;
+  el('track i').style.width=(goal?Math.min(n/goal,1)*100:0)+'%';
+  el('plus').disabled=locked||n>=MAX;
+  el('minus').disabled=el('reset').disabled=locked||!n;
+  el('number').disabled=el('target').disabled=locked;
+ }
+}
+function update(){render();save()}
+function count(k,n){
+ const p=current(),goal=p[k+'Goal'];
+ if(state.locked||n===p[k]||n<0||n>MAX||!Number.isInteger(n))return;
+ const reached=goal&&p[k]<goal&&n>=goal;
+ p.history.push([k,p[k]]);if(p.history.length>100)p.history.shift();
+ p[k]=n;update();
+ if(state.buzz)navigator.vibrate?.(reached?[40,60,40]:15);
+ if(reached)toast('目標の'+goal+types[k]+'に到達！ おつかれさま ♡');
+}
+$('undo').onclick=()=>{
+ const p=current();if(!p.history.length||state.locked)return;
+ const [k,n]=p.history.pop();p[k]=n;update();toast(n+types[k]+'に戻したよ');
+};
+$('lock').onclick=()=>{state.locked=!state.locked;update();toast(state.locked?'カウンターをロックしたよ':'ロックを解除したよ')};
+const sheet=$('sheet'),form=$('fields');
+$('close').onclick=()=>sheet.close();
+function show(title,html,submit){
+ $('heading').textContent=title;
+ form.innerHTML=html;
+ form.onsubmit=e=>{e.preventDefault();if(submit)submit()};
+ if(!sheet.open)sheet.showModal();
+ sheet.scrollTop=0;
+}
+function ask(title,msg,action,fn){
+ show(title,'<p id="question"></p><button type="submit" class="primary" id="accept"></button><button type="button" class="secondary" id="no">キャンセル</button>',()=>{sheet.close();fn()});
+ $('question').textContent=msg;$('accept').textContent=action;$('no').onclick=()=>sheet.close();
+}
+const saveButton='<button type="submit" class="primary">保存する</button>';
+function numeric(id,title,optional=false){
+ return '<label>'+title+'<input id="'+id+'" inputmode="numeric" type="number" min="'+(optional?1:0)+'" max="'+MAX+'" step="1" '+(optional?'placeholder="設定なし"':'required')+'></label>';
+}
+function numberSheet(k,goal){
+ const u=types[k],p=current(),key=k+(goal?'Goal':'');
+ show(u+'数の'+(goal?'目標':'入力'),numeric('value',goal?'目標の'+u+'数':'今の'+u+'数',goal)+(goal?'<p class="hint">空欄で保存すると目標を解除できます。</p>':'')+saveButton,()=>{
+  const n=Number($('value').value);
+  sheet.close();
+  if(goal){p[key]=n;update()}else count(k,n);
+ });
+ $('value').value=goal&&!p[key]?'':p[key];$('value').focus();$('value').select();
+}
+function list(){
+ show('作品一覧','<button type="button" id="newItem" class="primary">'+icon('plus')+'作品を追加</button><p class="hint">作品を選ぶと、続きから編めます。</p>');
+ $('newItem').onclick=()=>edit(true);
+ state.projects.forEach((p,i)=>{
+  const b=document.createElement('button');b.className='pick';b.type='button';
+  const label=document.createElement('span'),detail=document.createElement('small');
+  label.textContent=p.name;
+  detail.textContent=p.row+'段　'+p.stitch+'目';
+  label.append(detail);b.append(label);
+  if(i===state.active){b.insertAdjacentHTML('beforeend',icon('check'));b.setAttribute('aria-current','true')}
+  b.onclick=()=>{state.active=i;sheet.close();update()};
+  form.append(b);
+ });
+}
+function edit(add){
+ const p=add?project(''):current();
+ show(add?'作品を追加':'作品を編集','<label>作品名<input id="name" maxlength="50" required placeholder="例　セーター"></label>'+
+ (add?'<div class="pair">'+numeric('rows','今の段数')+numeric('stitches','今の目数')+'</div>':'')+
+ '<div class="pair">'+numeric('rowsGoal','目標の段数',true)+numeric('stitchesGoal','目標の目数',true)+'</div>'+
+ '<label>メモ<textarea id="notes" rows="3" maxlength="5000" placeholder="毛糸の色、針の号数、次に編むところなど"></textarea></label>'+
+ saveButton+(!add&&state.projects.length>1?'<button type="button" class="danger" id="delete">この作品を削除</button>':''),()=>{
+  const name=$('name').value.trim();
+  if(!name||state.projects.some(item=>item!==p&&item.name===name)){
+    $('name').setCustomValidity(name?'同じ名前の作品があるよ。別の名前をつけてね。':'作品名を入力してね。');
+    $('name').reportValidity();return;
+  }
+  p.name=name;p.memo=$('notes').value.trim();
+  p.rowGoal=Number($('rowsGoal').value);p.stitchGoal=Number($('stitchesGoal').value);
+  if(add){
+   p.row=Number($('rows').value);p.stitch=Number($('stitches').value);
+   state.active=state.projects.push(p)-1;
+  }
+  sheet.close();update();
+ });
+ $('name').value=p.name;
+ $('name').oninput=()=>$('name').setCustomValidity('');
+ $('notes').value=p.memo;
+ $('rowsGoal').value=p.rowGoal||'';$('stitchesGoal').value=p.stitchGoal||'';
+ if(add){$('rows').value=0;$('stitches').value=0}
+ if($('delete'))$('delete').onclick=()=>ask('作品の削除','「'+p.name+'」の段数・目数・メモをすべて削除します。元に戻せません。','削除する',()=>{
+  state.projects.splice(state.active,1);state.active=0;update();
+ });
+}
+$('choose').onclick=list;
+$('add').onclick=()=>edit(true);
+$('edit').onclick=()=>edit(false);
+$('memo').onclick=()=>{
+ const p=current();
+ show('作品メモ','<p class="hint" id="memoTitle"></p><label>メモ<textarea id="notes" rows="7" maxlength="5000" placeholder="次に編むところ、毛糸の色や針の号数など"></textarea></label>'+saveButton,()=>{
+  p.memo=$('notes').value.trim();sheet.close();update();
+ });
+ $('notes').value=p.memo;$('memoTitle').textContent=p.name;
+};
+function backup(){
+ const content=JSON.stringify({format:KEY,projects:state.projects},null,2);
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([content],{type:'application/json'}));
+ link.download='moflin-knitting-'+new Date().toISOString().slice(0,10)+'.json';
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+async function restore(file){
+ if(!file||state.locked)return;
+ try{
+  if(file.size>10*1024*1024)throw Error();
+  const data=JSON.parse(await file.text());
+  if(data.format!==KEY||!Array.isArray(data.projects)||!data.projects.length)throw Error();
+  const names=new Set(state.projects.map(p=>p.name)),valid=n=>Number.isInteger(n)&&n>=0&&n<=MAX;
+  const incoming=data.projects.map(p=>{
+   if(typeof p.name!=='string'||!p.name.trim()||p.name.length>50||typeof p.memo!=='string'||p.memo.length>5000||![p.row,p.stitch,p.rowGoal,p.stitchGoal].every(valid))throw Error();
+   let name=p.name.trim(),suffix=1;
+   while(names.has(name))name=p.name.trim().slice(0,40)+' ('+(++suffix)+')';
+   names.add(name);
+   const copy=project(name);
+   for(const key of ['row','stitch','rowGoal','stitchGoal','memo'])copy[key]=p[key];
+   return copy;
+  });
+  if(!sheet.open||!$('loadFile'))return;
+  ask('バックアップを読み込む',incoming.length+'件の作品を追加します。同じ名前の作品には番号を付け、今の記録を残します。','追加する',()=>{
+   const previous=state.active,start=state.projects.length;
+   state.projects=state.projects.concat(incoming);
+   state.active=start;update();
+   if($('status').className==='error'){
+    state.projects.length=start;state.active=previous;update();toast('保存できないため追加を取り消したよ');
+   }else toast(incoming.length+'件の作品を追加したよ');
+  });
+ }catch{if($('fileError'))$('fileError').textContent='このファイルを読み込めません。保存したJSONファイルを選んでね。'}
+}
+$('settings').onclick=()=>{
+ show('設定',`<strong>＋ボタンの位置</strong>
+ <div class="opt"><label><input type="radio" name="hand" id="left">左利き用</label><label><input type="radio" name="hand" id="right">右利き用</label></div>
+ <label class="opt"><input id="buzz" type="checkbox">押したときに振動（対応機種のみ）</label>
+ <p class="hint">作品名を押すと作品を切り替えられます。鉛筆マークから作品名や目標を変更できます。</p>
+ <p class="hint">記録はこの端末のブラウザ内に保存されます。別の端末とは同期されません。サイトデータを消すと記録も消えます。</p>
+ <details><summary style="font-weight:bold;cursor:pointer;padding:8px 0">作品のバックアップ</summary>
+ <p class="hint">全作品の段数・目数・目標・メモをファイルに保存できます。</p>
+ <button type="button" class="secondary" id="backup" style="width:100%;margin:12px 0">全作品を保存（JSON）</button>
+ <label>ファイルから作品を追加<input type="file" id="loadFile" accept=".json,application/json"></label>
+ <p class="danger" id="fileError" role="alert"></p></details>`+saveButton,()=>{
+  state.right=$('right').checked;state.buzz=$('buzz').checked;sheet.close();update();
+ });
+ $('backup').onclick=backup;
+ $('loadFile').disabled=state.locked;
+ if(state.locked)$('fileError').textContent='読み込むにはロックを解除してね。';
+ $('loadFile').onchange=e=>restore(e.target.files[0]);
+ $(state.right?'right':'left').checked=true;$('buzz').checked=state.buzz;
+};
+addEventListener('storage',e=>{
+ if(e.key!==KEY&&e.key!==null)return;
+ if(!e.newValue){location.reload();return}
+ sheet.close();read();render();toast('別のタブの記録を反映したよ');
+});
+read();update();
+</script>
+</body></html>
